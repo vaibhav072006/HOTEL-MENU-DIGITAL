@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Family Restaurant Menu</title>
+  <script src="https://cdn.jsdelivr.net/npm/qrcodejs/qrcode.min.js"></script>
+  <style>
+    body {
+      font-family: "Poppins", sans-serif;
+      background: #fff9f2;
+      margin: 0;
+      padding: 20px;
+    }
+    h1 {
+      text-align: center;
+      color: #b22222;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 20px;
+      background: white;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+    th, td {
+      padding: 10px;
+      border-bottom: 1px solid #ddd;
+      text-align: center;
+    }
+    th {
+      background: #ffe4c4;
+      color: #b22222;
+      font-size: 18px;
+    }
+    button {
+      background: #ff6600;
+      color: white;
+      border: none;
+      padding: 6px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #e05500;
+    }
+    #cart {
+      margin-top: 20px;
+      padding: 15px;
+      background: #fff;
+      border-radius: 10px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+    #total {
+      font-size: 20px;
+      font-weight: bold;
+      margin-top: 10px;
+      color: #b22222;
+    }
+    #qrcode {
+      margin-top: 15px;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <h1>Family Restaurant - Veg Curry Menu</h1>
+
+  <table>
+    <tr>
+      <th>Dish Name</th>
+      <th>Half Price</th>
+      <th>Full Price</th>
+      <th>Action</th>
+    </tr>
+    <tbody id="menu">
+      <!-- Menu will be inserted here -->
+    </tbody>
+  </table>
+
+  <div id="cart">
+    <h2>🛒 Your Cart</h2>
+    <ul id="cartItems"></ul>
+    <div id="total">Total: ₹0</div>
+    <div id="qrcode"></div>
+    <button onclick="sendOrder()">Pay & Send Order via WhatsApp</button>
+  </div>
+
+  <script>
+    const menuItems = [
+      {name:"Paneer Punjabi", half:120, full:220},
+      {name:"Paneer Butter Masala", half:120, full:220},
+      {name:"Paneer Tikka Masala", half:130, full:230},
+      {name:"Paneer Kadhai", half:110, full:210},
+      {name:"Paneer 2 Pyaza", half:110, full:210},
+      {name:"Matar Paneer", half:110, full:210},
+      {name:"Shahi Paneer", half:130, full:240},
+      {name:"Mali Kofta", half:140, full:250},
+      {name:"Paneer Mushroom Masala", half:120, full:220},
+      {name:"Palak Paneer", half:110, full:210},
+      {name:"Aloo Gobi", half:110, full:210},
+      {name:"Mix Veg", half:110, full:210}
+    ];
+
+    const menuTable = document.getElementById("menu");
+    const cartItems = document.getElementById("cartItems");
+    const totalDiv = document.getElementById("total");
+    let cart = [];
+
+    menuItems.forEach(item => {
+      const row = document.createElement("tr");
+      row.innerHTML = `
+        <td>${item.name}</td>
+        <td>₹${item.half}</td>
+        <td>₹${item.full}</td>
+        <td>
+          <button onclick="addToCart('${item.name}', ${item.half})">Half</button>
+          <button onclick="addToCart('${item.name}', ${item.full})">Full</button>
+        </td>
+      `;
+      menuTable.appendChild(row);
+    });
+
+    function addToCart(name, price) {
+      cart.push({name, price});
+      updateCart();
+    }
+
+    function updateCart() {
+      cartItems.innerHTML = "";
+      let total = 0;
+      cart.forEach(item => {
+        const li = document.createElement("li");
+        li.textContent = `${item.name} - ₹${item.price}`;
+        cartItems.appendChild(li);
+        total += item.price;
+      });
+      totalDiv.textContent = `Total: ₹${total}`;
+      generateQR(total);
+    }
+
+    function generateQR(amount) {
+      document.getElementById("qrcode").innerHTML = "";
+      const upiId = "shankarkhewale30@okicici";
+      const name = "FamilyRestaurant";
+      const upiLink = `upi://pay?pa=${upiId}&pn=${name}&am=${cart.reduce((a,b)=>a+b.price,0)}&cu=INR`;
+      new QRCode(document.getElementById("qrcode"), {
+        text: upiLink,
+        width: 180,
+        height: 180
+      });
+    }
+
+    function sendOrder() {
+      const total = cart.reduce((a,b)=>a+b.price,0);
+      const message = encodeURIComponent(
+        `New Order:\n${cart.map(i=>i.name + " - ₹" + i.price).join("\n")}\n\nTotal: ₹${total}\nPayment done ✅`
+      );
+      const phone = "9359570268";
+      window.open(`https://wa.me/${phone}?text=${message}`, "_blank");
+    }
+  </script>
+</body>
+</html>
